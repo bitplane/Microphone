@@ -28,7 +28,8 @@ going up.
 
 The listing lives in `fastlane/metadata/android/<language>/`: `title.txt` (30 characters max),
 `short_description.txt` (80), `full_description.txt` (4000), `images/icon.png` (512x512, the
-launcher icon; F-Droid uses it too) and `images/phoneScreenshots/`. Every
+launcher icon; F-Droid uses it too), `images/featureGraphic.png` (1024x500) and
+`images/phoneScreenshots/`. Every
 release replaces the listing on Play with these files, so edit them here, not in the Play Console.
 
 The screenshots are only kept in `en-US`. The other languages link to its `images` folder, so
