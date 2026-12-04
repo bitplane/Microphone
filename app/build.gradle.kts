@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "net.bitplane.android.microphone"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "net.bitplane.android.microphone"
