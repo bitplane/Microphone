@@ -1,9 +1,12 @@
 # Releasing
 
-1. Write the release notes. The version code comes from the tag, `major * 10000 + minor * 100 +
-   patch`, so `v1.0.2` is `10002`. Add `fastlane/metadata/android/<language>/changelogs/10002.txt`
-   for each language (500 characters max). The release fails early if `en-US` is missing.
-2. Tag and push:
+1. Set the version in `app/build.gradle.kts`. The version code is `major * 10000 + minor * 100 +
+   patch`, so `1.0.2` is `versionCode = 10002` and `versionName = "1.0.2"`. Keep them as plain
+   numbers and strings: F-Droid reads them from that file to spot new releases.
+2. Write the release notes. Add `fastlane/metadata/android/<language>/changelogs/10002.txt` for
+   each language (500 characters max).
+3. Commit both, then tag and push. The release fails early if the version in the file doesn't
+   match the tag, or if the `en-US` release notes are missing:
 
    ```sh
    git tag v1.0.2
