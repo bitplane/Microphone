@@ -1,0 +1,1 @@
+Novos controlos de volume: aumente o som de um microfone baixo e altere o volume do telemóvel a partir da aplicação.

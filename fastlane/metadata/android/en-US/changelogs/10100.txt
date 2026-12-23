@@ -1,0 +1,1 @@
+New volume sliders: make a quiet microphone louder, and change your phone's volume from the app.
