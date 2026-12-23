@@ -12,4 +12,5 @@
     <string name="output_label">출력</string>
     <string name="output_speaker">휴대전화 스피커</string>
     <string name="output_headphones">헤드폰</string>
+    <string name="volume_label">음량</string>
 </resources>

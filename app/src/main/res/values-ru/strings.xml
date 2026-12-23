@@ -12,4 +12,5 @@
     <string name="output_label">Выход</string>
     <string name="output_speaker">Динамик телефона</string>
     <string name="output_headphones">Наушники</string>
+    <string name="volume_label">Громкость</string>
 </resources>

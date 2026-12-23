@@ -12,4 +12,5 @@
     <string name="output_label">輸出</string>
     <string name="output_speaker">手機喇叭</string>
     <string name="output_headphones">耳機</string>
+    <string name="volume_label">音量</string>
 </resources>

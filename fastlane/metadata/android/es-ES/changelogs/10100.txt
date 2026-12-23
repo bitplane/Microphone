@@ -1,0 +1,1 @@
+Nuevos controles de volumen: sube el volumen de un micrófono que se oye bajo y cambia el volumen del teléfono desde la aplicación.

@@ -12,4 +12,5 @@
     <string name="output_label">Uitvoer</string>
     <string name="output_speaker">Telefoonluidspreker</string>
     <string name="output_headphones">Koptelefoon</string>
+    <string name="volume_label">Volume</string>
 </resources>

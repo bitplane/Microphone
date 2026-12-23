@@ -15,8 +15,8 @@ android {
         targetSdk = 36
         // Bump both before tagging a release; CI checks they match the tag. Keep them as plain
         // literals: F-Droid's update checker reads them straight out of this file.
-        versionCode = 10003
-        versionName = "1.0.3"
+        versionCode = 10100
+        versionName = "1.1.0"
     }
 
     // Release signing comes from the environment so the keystore never lives in the repo.

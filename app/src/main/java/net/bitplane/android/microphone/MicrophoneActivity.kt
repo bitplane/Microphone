@@ -1,6 +1,10 @@
 package net.bitplane.android.microphone
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -24,6 +28,12 @@ class MicrophoneActivity : ComponentActivity() {
     private var inputs by mutableStateOf(emptyList<DeviceOption>())
     private var outputs by mutableStateOf(emptyList<DeviceOption>())
     private val audioManager by lazy { getSystemService(AudioManager::class.java) }
+    private var mediaVolume by mutableStateOf(MediaVolume(0, 0, 1, adjustable = false))
+
+    // Keeps the output slider in step with the volume keys and other apps.
+    private val volumeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = refreshVolume()
+    }
 
     // Keeps the device menus in step with devices being plugged in and unplugged.
     private val deviceCallback = object : AudioDeviceCallback() {
@@ -44,6 +54,9 @@ class MicrophoneActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         AudioDevices.load(this)
+        MicGain.load(this)
+        // Without this the volume keys may change the ringer while the mic is off.
+        volumeControlStream = MediaVolume.STREAM
         hasMicPermission = checkMicPermission()
         if (!hasMicPermission && savedInstanceState == null) {
             requestPermissions()
@@ -54,6 +67,7 @@ class MicrophoneActivity : ComponentActivity() {
                 val active by MicrophoneService.active.collectAsState()
                 val selectedInput by AudioDevices.input.selected.collectAsState()
                 val selectedOutput by AudioDevices.output.selected.collectAsState()
+                val inputGain by MicGain.db.collectAsState()
 
                 if (hasMicPermission) {
                     MicrophoneScreen(
@@ -62,9 +76,13 @@ class MicrophoneActivity : ComponentActivity() {
                         inputs = inputs,
                         selectedInput = selectedInput,
                         onSelectInput = { AudioDevices.input.select(this, it) },
+                        inputGain = inputGain,
+                        onInputGainChange = { MicGain.set(this, it) },
                         outputs = outputs,
                         selectedOutput = selectedOutput,
                         onSelectOutput = { AudioDevices.output.select(this, it) },
+                        outputVolume = mediaVolume,
+                        onOutputVolumeChange = ::changeVolume,
                     )
                 } else {
                     PermissionScreen(
@@ -79,10 +97,17 @@ class MicrophoneActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         audioManager.registerAudioDeviceCallback(deviceCallback, null)
+        ContextCompat.registerReceiver(
+            this,
+            volumeReceiver,
+            IntentFilter(MediaVolume.ACTION_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         refreshDevices()
     }
 
     override fun onStop() {
+        unregisterReceiver(volumeReceiver)
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
         super.onStop()
     }
@@ -90,6 +115,18 @@ class MicrophoneActivity : ComponentActivity() {
     private fun refreshDevices() {
         inputs = AudioDevices.input.options(this)
         outputs = AudioDevices.output.options(this)
+        // Android keeps a separate volume for each output.
+        refreshVolume()
+    }
+
+    private fun refreshVolume() {
+        mediaVolume = MediaVolume.read(audioManager)
+    }
+
+    private fun changeVolume(level: Int) {
+        if (level == mediaVolume.level) return
+        MediaVolume.set(audioManager, level)
+        refreshVolume()
     }
 
     override fun onResume() {

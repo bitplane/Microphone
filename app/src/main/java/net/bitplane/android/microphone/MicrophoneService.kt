@@ -111,6 +111,7 @@ class MicrophoneService : Service() {
             _active.value = true
             registerNoisyReceiver()
             AudioDevices.load(this)
+            MicGain.load(this)
             audioManager.registerAudioDeviceCallback(deviceCallback, null)
             selectionWatchers = listOf(AudioDevices.input, AudioDevices.output).map { choice ->
                 scope.launch { choice.selected.collect { rerouteNeeded = true } }
@@ -187,6 +188,7 @@ class MicrophoneService : Service() {
             Log.d(TAG, "Entered record loop")
 
             val buffer = ShortArray(burst)
+            var gain = MicGain.factor
             while (running) {
                 if (rerouteNeeded) route(input, output)
                 val read = input.read(buffer, 0, buffer.size)
@@ -195,6 +197,10 @@ class MicrophoneService : Service() {
                     break
                 }
                 if (read == 0) continue
+
+                val newGain = MicGain.factor
+                MicGain.apply(buffer, read, gain, newGain)
+                gain = newGain
 
                 if (tunable) {
                     // Whatever doesn't fit in the queue is dropped, so latency can't build up.

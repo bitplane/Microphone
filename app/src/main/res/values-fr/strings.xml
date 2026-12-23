@@ -12,4 +12,5 @@
     <string name="output_label">Sortie</string>
     <string name="output_speaker">Haut-parleur du téléphone</string>
     <string name="output_headphones">Écouteurs</string>
+    <string name="volume_label">Volume</string>
 </resources>

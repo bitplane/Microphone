@@ -12,4 +12,5 @@
     <string name="output_label">Ausgang</string>
     <string name="output_speaker">Telefonlautsprecher</string>
     <string name="output_headphones">Kopfhörer</string>
+    <string name="volume_label">Lautstärke</string>
 </resources>
