@@ -12,4 +12,5 @@
     <string name="output_label">出力</string>
     <string name="output_speaker">本体のスピーカー</string>
     <string name="output_headphones">ヘッドホン</string>
+    <string name="volume_label">音量</string>
 </resources>

@@ -12,4 +12,5 @@
     <string name="output_label">Výstup</string>
     <string name="output_speaker">Reproduktor telefonu</string>
     <string name="output_headphones">Sluchátka</string>
+    <string name="volume_label">Hlasitost</string>
 </resources>

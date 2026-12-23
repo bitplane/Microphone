@@ -12,4 +12,5 @@
     <string name="output_label">Wyjście</string>
     <string name="output_speaker">Głośnik telefonu</string>
     <string name="output_headphones">Słuchawki</string>
+    <string name="volume_label">Głośność</string>
 </resources>

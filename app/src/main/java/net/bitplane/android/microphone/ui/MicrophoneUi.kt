@@ -46,7 +46,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import java.text.NumberFormat
+import kotlin.math.roundToInt
 import net.bitplane.android.microphone.DeviceOption
+import net.bitplane.android.microphone.MediaVolume
+import net.bitplane.android.microphone.MicGain
 import net.bitplane.android.microphone.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,9 +72,13 @@ fun MicrophoneScreen(
     inputs: List<DeviceOption>,
     selectedInput: String?,
     onSelectInput: (String?) -> Unit,
+    inputGain: Int,
+    onInputGainChange: (Int) -> Unit,
     outputs: List<DeviceOption>,
     selectedOutput: String?,
     onSelectOutput: (String?) -> Unit,
+    outputVolume: MediaVolume,
+    onOutputVolumeChange: (Int) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -72,6 +91,7 @@ fun MicrophoneScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -121,6 +141,14 @@ fun MicrophoneScreen(
                 selected = selectedInput,
                 onSelect = onSelectInput,
             )
+            VolumeSlider(
+                device = stringResource(R.string.input_label),
+                value = inputGain,
+                range = MicGain.MIN_DB..MicGain.MAX_DB,
+                step = MicGain.STEP_DB,
+                valueText = if (inputGain > 0) "+$inputGain dB" else "$inputGain dB",
+                onChange = onInputGainChange,
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -129,6 +157,18 @@ fun MicrophoneScreen(
                 options = outputs,
                 selected = selectedOutput,
                 onSelect = onSelectOutput,
+            )
+            VolumeSlider(
+                device = stringResource(R.string.output_label),
+                value = outputVolume.level,
+                range = outputVolume.min..outputVolume.max,
+                step = 1,
+                valueText = NumberFormat.getPercentInstance().format(
+                    (outputVolume.level - outputVolume.min).toDouble() /
+                        (outputVolume.max - outputVolume.min).coerceAtLeast(1)
+                ),
+                onChange = onOutputVolumeChange,
+                enabled = outputVolume.adjustable,
             )
         }
     }
@@ -174,6 +214,61 @@ private fun DeviceDropdown(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun VolumeSlider(
+    device: String,
+    value: Int,
+    range: IntRange,
+    step: Int,
+    valueText: String,
+    onChange: (Int) -> Unit,
+    enabled: Boolean = true,
+) {
+    val label = stringResource(R.string.volume_label)
+    Row(
+        modifier = Modifier
+            .widthIn(max = 360.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(it.roundToInt()) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = ((range.last - range.first) / step - 1).coerceAtLeast(0),
+            enabled = enabled,
+            // The stops are too close together for tick marks to be any use.
+            colors = SliderDefaults.colors(
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+                disabledActiveTickColor = Color.Transparent,
+                disabledInactiveTickColor = Color.Transparent,
+            ),
+            modifier = Modifier
+                .weight(1f)
+                .semantics {
+                    contentDescription = "$device: $label"
+                    stateDescription = valueText
+                },
+        )
+        Text(
+            text = valueText,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier
+                .widthIn(min = 56.dp)
+                .clearAndSetSemantics {},
+        )
     }
 }
 
@@ -245,9 +340,13 @@ private fun MicrophoneScreenPreviewInactive() {
             inputs = previewInputs,
             selectedInput = null,
             onSelectInput = {},
+            inputGain = 6,
+            onInputGainChange = {},
             outputs = previewOutputs,
             selectedOutput = null,
             onSelectOutput = {},
+            outputVolume = MediaVolume(6, 0, 15, adjustable = true),
+            onOutputVolumeChange = {},
         )
     }
 }
@@ -262,9 +361,13 @@ private fun MicrophoneScreenPreviewActive() {
             inputs = previewInputs,
             selectedInput = "bt",
             onSelectInput = {},
+            inputGain = 6,
+            onInputGainChange = {},
             outputs = previewOutputs,
             selectedOutput = "speaker",
             onSelectOutput = {},
+            outputVolume = MediaVolume(6, 0, 15, adjustable = true),
+            onOutputVolumeChange = {},
         )
     }
 }
