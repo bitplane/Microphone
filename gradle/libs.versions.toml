@@ -3,9 +3,9 @@ agp = "9.5.3"
 appcompat = "1.8.0"
 activity = "1.12.2"
 activityCompose = "1.12.2"
-composeBom = "2025.12.01"
-coreKtx = "1.17.0"
-kotlin = "2.4.21"
+composeBom = "2026.12.00"
+coreKtx = "1.20.0"
+kotlin = "2.5.0"
 
 [libraries]
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
